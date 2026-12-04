@@ -1,0 +1,2 @@
+# These are Jinja templates, not plain HTML. Use a Jinja-aware formatter.
+templates/**/*.html
