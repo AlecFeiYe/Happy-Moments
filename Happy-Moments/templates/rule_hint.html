@@ -1,0 +1,7 @@
+{% macro rule_hint(id, label, text) -%}
+<div class="rule-hint">
+  <button type="button" class="rule-trigger" aria-label="{{ label }}" aria-expanded="false"
+          aria-controls="{{ id }}" aria-describedby="{{ id }}">?</button>
+  <p id="{{ id }}" class="rule-tooltip">{{ text }}</p>
+</div>
+{%- endmacro %}

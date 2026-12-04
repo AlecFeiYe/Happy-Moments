@@ -1,0 +1,34 @@
+{% extends 'base.html' %} {% block title %}幸福感排名 · 幸福日记{% endblock %} {% block content %}
+{% from 'rule_hint.html' import rule_hint %}
+<section class="page-intro">
+  <div class="rule-heading">
+    <h1>幸福感排名</h1>
+    {{ rule_hint('ranking-rules', '幸福感排名的规则',
+      '按每个人带给你的总幸福感排列，私密时刻也计入。幸福感相同时，记录条数较多的排在前面。') }}
+  </div>
+</section>
+<a class="back-link" href="{{ url_for('dashboard', _anchor='data-overview') }}">← 返回看板</a>
+<section class="page-panel dashboard-panel" aria-label="完整幸福感排名">
+  <div class="section-heading">
+    <h2>人物分组</h2>
+    <span class="count-label">共 {{ total }} 位</span>
+  </div>
+  {% if ranking %}
+  <ol class="ranking-list">
+    {% for person in ranking %}
+    <li>
+      <span class="rank-number{% if page == 1 and loop.index <= 3 %} rank-leading{% endif %}">{{ (page - 1) * 20 + loop.index }}</span>
+      <div class="rank-person">
+        <a href="{{ url_for('person_detail', person_id=person.id) }}">{{ person.name }}</a>
+        <span>{{ person.entry_count }} 条记录</span>
+      </div>
+      <strong class="rank-value" aria-label="总幸福感 {{ person.rank_value }}">{{ person.rank_value }}</strong>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <div class="empty-state"><h3>还没有记下与谁一起的时刻</h3><a class="button" href="{{ url_for('new_entry') }}">记下这一刻</a></div>
+  {% endif %}
+  {% include 'pagination.html' %}
+</section>
+{% endblock %}

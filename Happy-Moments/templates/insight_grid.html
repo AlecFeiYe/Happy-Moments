@@ -1,0 +1,55 @@
+{% from 'moment_links.html' import title_link, hidden_content, moment_feeling %}
+{% macro tile_heading(id, title, endpoint, label='展开全部') %}
+  <header class="insight-tile-heading">
+    <h3 id="{{ id }}">{{ title }}</h3>
+    <a class="button button-secondary insight-tile-action" href="{{ url_for(endpoint) }}" aria-label="{{ label }} · {{ title }}">
+      {{ label }} <span aria-hidden="true">→</span>
+    </a>
+  </header>
+{% endmacro %}
+{% macro moment_item(entry) %}
+  <li>
+    <div class="activity-top">
+      {{ title_link(entry) }}
+      {{ moment_feeling(entry) }}
+    </div>
+    <time datetime="{{ entry.date }}">{{ entry.date }}</time>
+    {% if entry.is_hidden %}{{ hidden_content() }}{% else %}<p>{{ entry.description }}</p>{% endif %}
+  </li>
+{% endmacro %}
+<div class="insight-grid">
+  <section class="insight-tile dashboard-panel" aria-labelledby="insight-ranking-heading">
+    {{ tile_heading('insight-ranking-heading', '幸福感排名', 'leaderboard') }}
+    {% if ranking %}
+    <ol class="ranking-list">
+      {% for person in ranking %}
+      <li>
+        <span class="rank-number{% if loop.index <= 3 %} rank-leading{% endif %}">{{ loop.index }}</span>
+        <div class="rank-person"><a href="{{ url_for('person_detail', person_id=person.id) }}">{{ person.name }}</a><span>{{ person.entry_count }} 条记录</span></div>
+        <strong class="rank-value" aria-label="总幸福感 {{ person.rank_value }}">{{ person.rank_value }}</strong>
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}<p class="quiet-note">还没有记下与谁一起的时刻。</p>{% endif %}
+  </section>
+  <section class="insight-tile dashboard-panel" aria-labelledby="insight-share-heading">
+    {{ tile_heading('insight-share-heading', '幸福感分布', 'insight_share', '按人物统计') }}
+    {% include 'kindness_chart.html' %}
+  </section>
+  <section class="insight-tile dashboard-panel" aria-labelledby="insight-recent-heading">
+    {{ tile_heading('insight-recent-heading', '最近的时刻', 'recent_kindness') }}
+    {% if recent_entries %}
+    <ol class="insight-entry-list">
+      {% for entry in recent_entries[:5] %}{{ moment_item(entry) }}{% endfor %}
+    </ol>
+    {% else %}<p class="quiet-note">还没有写下最近的片刻。</p>{% endif %}
+  </section>
+  <section class="insight-tile dashboard-panel" aria-labelledby="insight-highest-heading">
+    {{ tile_heading('insight-highest-heading', '特别的时刻', 'insight_highest') }}
+    {% if highest_entries %}
+    <ol class="insight-entry-list">
+      {% for entry in highest_entries %}{{ moment_item(entry) }}{% endfor %}
+    </ol>
+    {% else %}<p class="quiet-note">等一个想记住的时刻。</p>{% endif %}
+  </section>
+</div>

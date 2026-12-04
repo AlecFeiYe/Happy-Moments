@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}{{ (selected_word ~ ' · ') if selected_word else '' }}幸福词云 · 幸福日记{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='happiness-words.css') }}">
+<a class="back-link" href="{{ url_for('dashboard', _anchor='happiness-cloud') }}">← 返回看板</a>
+<header class="page-intro">
+  <h1>幸福词云</h1>
+</header>
+{% set visible_words = cloud_words %}
+{% include 'happiness_cloud.html' %}
+{% if selected_word %}
+<section class="cloud-matches" id="word-moments" aria-labelledby="word-moments-title">
+  <header class="section-heading">
+    <h2 id="word-moments-title">写到「{{ selected_word }}」的时刻</h2>
+    <span class="count-label">{{ total }} 个时刻</span>
+  </header>
+  {% if matches %}
+  <ol class="cloud-stories">
+    {% for entry in matches %}
+    <li>
+      <time datetime="{{ entry.date }}">{{ entry.date }}</time>
+      <div class="cloud-story">
+        <h3><a href="{{ url_for('event_detail', entry_id=entry.id) }}">{{ entry.display_title }}</a></h3>
+        {% for source in entry.sources %}
+        <div class="cloud-passage">
+          <span class="cloud-source">{{ '关于' ~ source.name ~ '的感受' if source.name else '日记正文' }}</span>
+          <p>{{ source.before }}<mark>{{ source.hit }}</mark>{{ source.after }}</p>
+        </div>
+        {% endfor %}
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+  {% include 'pagination.html' %}
+  {% else %}
+  <p class="cloud-no-matches">目前没有写到这个词的记录。<a href="{{ url_for('happiness_words') }}">查看全部词语</a></p>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

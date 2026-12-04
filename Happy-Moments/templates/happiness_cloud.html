@@ -1,0 +1,20 @@
+{% macro word_line(line) %}
+<div class="cloud-line">
+  {% for item in (line[1::2]|reverse|list) + line[::2] %}
+  <a class="cloud-term cloud-weight-{{ item.weight }}" href="{{ url_for('happiness_words', word=item.word, _anchor='word-moments') }}"
+     {% if selected_word == item.word %}aria-current="true"{% endif %}>{{ item.word }}</a>
+  {% endfor %}
+</div>
+{% endmacro %}
+<div class="cloud-field{% if not visible_words %} cloud-empty{% endif %}">
+  {% if visible_words %}
+  <div class="cloud-words" role="group" aria-label="幸福词语">
+    {% set lines = visible_words|batch(5)|list %}
+    {% for row in (lines[1::2]|reverse|list) + lines[::2] %}{{ word_line(row) }}{% endfor %}
+  </div>
+  {% else %}
+  <p class="cloud-empty-note">还没有找到幸福词。</p>
+  <a class="text-link" href="{{ url_for('new_entry') }}">记下这一刻 →</a>
+  {% endif %}
+  <p class="cloud-reflection">{{ cloud_reflection }}</p>
+</div>

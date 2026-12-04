@@ -1,0 +1,45 @@
+{% extends 'base.html' %} {% block title %}首页 · 幸福日记{% endblock %} {% block content %}
+<section class="intro home-intro" aria-labelledby="home-heading">
+  <div class="home-intro-content">
+    <h1 id="home-heading">今天，有没有一个想记住的幸福时刻？</h1>
+    <div class="home-reflection" data-daily-reflection="{{ today }}">
+      <p class="home-reflection-label">今日一语</p>
+      <p class="home-reflection-text">{{ daily_reflection }}</p>
+    </div>
+    <a class="button home-primary-action" href="{{ url_for('new_entry') }}">
+      记下这一刻 <span aria-hidden="true">→</span>
+    </a>
+  </div>
+  <div class="today">
+    <span>今天</span><time datetime="{{ today }}">{{ today }}</time>
+  </div>
+</section>
+<section class="stats stats-with-feelings" aria-label="时刻概览">
+  <div class="stat"><span class="stat-label">已记录的时刻</span><strong>{{ stats.entry_count }}<small>条</small></strong></div>
+  <div class="stat"><span class="stat-label">记录里的人物</span><strong>{{ stats.person_count }}<small>位</small></strong></div>
+  <div class="stat"><span class="stat-label">总幸福感</span><strong>{{ stats.total_score }}</strong></div>
+</section>
+<section class="home-pages" aria-labelledby="home-pages-heading">
+  <div class="section-heading">
+    <h2 id="home-pages-heading">记录与回顾</h2>
+  </div>
+  <div class="home-page-grid">
+    <a class="home-page-card" href="{{ url_for('network') }}">
+      <h3>关系图 <span aria-hidden="true">→</span></h3>
+      <p>看看哪些人，曾和你走进同一段回忆。</p>
+    </a>
+    <a class="home-page-card" href="{{ url_for('dashboard') }}">
+      <h3>看板 <span aria-hidden="true">→</span></h3>
+      <p>把零散的欢喜放在一起看。</p>
+    </a>
+    <a class="home-page-card" href="{{ url_for('calendar_page') }}">
+      <h3>日历 <span aria-hidden="true">→</span></h3>
+      <p>沿着日子，找回那天的片刻。</p>
+    </a>
+    <a class="home-page-card" href="{{ url_for('recent_kindness') }}">
+      <h3>最近的时刻 <span aria-hidden="true">→</span></h3>
+      <p>翻翻刚写下的那几页。</p>
+    </a>
+  </div>
+</section>
+{% endblock %}

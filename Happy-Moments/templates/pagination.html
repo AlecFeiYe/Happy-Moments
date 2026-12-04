@@ -1,0 +1,13 @@
+{% if pages > 1 %}
+<nav class="pagination" aria-label="分页">
+  {% set args = pager_args|default({}) %}
+  {% if page > 1 %}<a href="{{ url_for(request.endpoint, page=page - 1, **args) }}">上一页</a>{% endif %}
+  {% set first_page = [1, page - 2]|max %}
+  {% set last_page = [pages, page + 2]|min %}
+  {% for number in range(first_page, last_page + 1) %}
+    {% if number == page %}<span class="pagination-current" aria-current="page">{{ number }}</span>
+    {% else %}<a href="{{ url_for(request.endpoint, page=number, **args) }}">{{ number }}</a>{% endif %}
+  {% endfor %}
+  {% if page < pages %}<a href="{{ url_for(request.endpoint, page=page + 1, **args) }}">下一页</a>{% endif %}
+</nav>
+{% endif %}

@@ -1,0 +1,19 @@
+<section class="feeling-trend" aria-labelledby="feeling-trend-title" data-feeling-trend>
+  <header class="section-heading feeling-trend-heading">
+    <h2 id="feeling-trend-title">每天的幸福感</h2>
+    <div class="feeling-trend-periods" role="group" aria-label="查看时段" hidden>
+      <button type="button" data-days="7" aria-pressed="true">近一周 <span>{{ period_counts.week }} 条</span></button>
+      <button type="button" data-days="30" aria-pressed="false">近一月 <span>{{ period_counts.month }} 条</span></button>
+      <button type="button" data-days="365" aria-pressed="false">近一年 <span>{{ period_counts.year }} 条</span></button>
+    </div>
+  </header>
+  <div class="feeling-trend-panel dashboard-panel">
+    <div class="feeling-trend-plot" hidden>
+      <svg class="feeling-trend-svg" aria-hidden="true"></svg>
+      <a class="feeling-trend-day" href="{{ url_for('calendar_page') }}" aria-describedby="feeling-trend-help"></a>
+      <span id="feeling-trend-help" class="visually-hidden">用左右键选择日期，按回车打开当天。</span>
+    </div>
+    <noscript><p class="quiet-note">启用 JavaScript 后可查看折线图。</p></noscript>
+  </div>
+  <script type="application/json" data-trend-values>{{ daily_feelings|tojson }}</script>
+</section>

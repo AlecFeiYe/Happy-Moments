@@ -1,0 +1,22 @@
+{% macro title_link(entry) -%}
+<a class="activity-name moment-name" href="{{ url_for('event_detail', entry_id=entry.id) }}">{{ entry.display_title }}</a>
+{%- endmacro %}
+{% macro hidden_content() -%}
+<div class="private-content" role="img" aria-label="私密时刻">
+  <span class="private-obscured" aria-hidden="true"></span>
+</div>
+{%- endmacro %}
+{% macro feeling_pill(score, masked_label='') -%}
+{% set feeling = feeling_display(score, masked_label=masked_label) %}
+{% if feeling %}<span class="score-pill">{{ feeling }}</span>{% endif %}
+{%- endmacro %}
+{% macro moment_feeling(entry) -%}
+{{ feeling_pill(entry.score, masked_label=entry.feeling|default('')) }}
+{%- endmacro %}
+{% macro note_feelings(note) -%}
+{% set terms = feeling_terms(note) %}
+{% if terms %}<ul class="feeling-list" aria-label="感受词">{% for term in terms[:5] %}<li>{{ term }}</li>{% endfor %}</ul>{% endif %}
+{%- endmacro %}
+{% macro guests(entry) -%}
+{% if entry.title and entry.participants %}<div class="moment-byline">{% for p in entry.participants %}<a href="{{ url_for('person_detail', person_id=p.id) }}">{{ p.name }}</a>{% if not loop.last %}<span aria-hidden="true">、</span>{% endif %}{% endfor %}</div>{% endif %}
+{%- endmacro %}

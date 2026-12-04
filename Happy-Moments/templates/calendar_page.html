@@ -1,0 +1,12 @@
+{% extends 'base.html' %} {% block title %}日历 · 幸福日记{% endblock %} {% block content %}
+{% from 'rule_hint.html' import rule_hint %}
+<section class="page-intro">
+  <div class="rule-heading">
+    <h1>幸福日历</h1>
+    {{ rule_hint('calendar-rules', '日历用法', '单击日期可回看当天的时刻，双击可在那天记下一篇日记。') }}
+  </div>
+</section>
+{% set calendar_scope = '所有时刻' %}
+{% set calendar_global = true %}
+{% include 'calendar.html' %}
+{% endblock %}

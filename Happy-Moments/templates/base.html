@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <base target="_self" />
+    <link
+      rel="icon"
+      href="{{ url_for('static', filename='icon-tab.svg', v='bright') }}"
+      type="image/svg+xml"
+    />
+    <title>{% block title %}幸福日记{% endblock %}</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+    <link rel="stylesheet" href="{{ url_for('static', filename='privacy.css') }}" />
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到主要内容</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a
+          class="brand"
+          href="{{ url_for('index') }}"
+          aria-label="幸福日记，返回首页"
+        >
+          <img
+            class="brand-mark"
+            src="{{ url_for('static', filename='icon.svg', v='bright') }}"
+            alt=""
+            width="46"
+            height="46"
+          />
+          <span
+            >幸福日记<span class="brand-caption"
+              >记下自己感到幸福的时刻</span
+            ></span
+          >
+        </a>
+        <nav class="primary-nav" aria-label="主导航">
+          <a
+            class="nav-link{% if request.endpoint == 'index' %} is-active{% endif %}"
+            href="{{ url_for('index') }}"
+            aria-current="{{ 'page' if request.endpoint == 'index' else 'false' }}"
+            >首页</a
+          >
+          <a
+            class="nav-link{% if request.endpoint in ('dashboard', 'people_directory', 'person_detail', 'insights', 'insight_share', 'insight_highest', 'happiness_words', 'leaderboard', 'recent_kindness') %} is-active{% endif %}"
+            href="{{ url_for('dashboard') }}"
+            aria-current="{{ 'page' if request.endpoint in ('dashboard', 'people_directory', 'person_detail', 'insights', 'insight_share', 'insight_highest', 'happiness_words', 'leaderboard', 'recent_kindness') else 'false' }}"
+            >看板</a
+          >
+          <a
+            class="nav-link{% if request.endpoint == 'calendar_page' %} is-active{% endif %}"
+            href="{{ url_for('calendar_page') }}"
+            aria-current="{{ 'page' if request.endpoint == 'calendar_page' else 'false' }}"
+            >日历</a
+          >
+          <a
+            class="nav-link{% if request.endpoint == 'network' %} is-active{% endif %}"
+            href="{{ url_for('network') }}"
+            aria-current="{{ 'page' if request.endpoint == 'network' else 'false' }}"
+            >关系图</a
+          >
+          <a
+            class="nav-link nav-link-record{% if request.endpoint in ('new_entry', 'edit_entry', 'delete_entry') %} is-active{% endif %}"
+            href="{{ url_for('new_entry') }}"
+            aria-current="{{ 'page' if request.endpoint in ('new_entry', 'edit_entry', 'delete_entry') else 'false' }}"
+            >记下这一刻</a
+          >
+        </nav>
+        {% set privacy_on = privacy_mode() %}
+        <div class="header-modes">
+          <form class="privacy-controls" method="post" action="{{ url_for('set_privacy') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <input type="hidden" name="mode" value="{{ 'off' if privacy_on else 'on' }}" />
+            <input type="hidden" name="return_to" value="{{ request.full_path }}" />
+            <button class="privacy-toggle" type="submit" aria-pressed="{{ 'true' if privacy_on else 'false' }}">
+              <span class="privacy-switch" aria-hidden="true"></span>
+              <span>隐私模式<small aria-hidden="true">{{ '已开启' if privacy_on else '已关闭' }}</small></span>
+            </button>
+          </form>
+          <a class="edit-mode" href="{{ url_for('feeling_settings') }}"{% if request.endpoint == 'feeling_settings' %} aria-current="page"{% endif %}>编辑模式</a>
+        </div>
+      </div>
+    </header>
+    <main id="main" class="page-shell" tabindex="-1">
+      {% with messages = get_flashed_messages(with_categories=true) %} {% if
+      messages %}
+      <div class="messages" aria-live="polite">
+        {% for category, message in messages %}
+        <div
+          class="message message-{{ category }}"
+          role="{{ 'alert' if category == 'error' else 'status' }}"
+          {% if category == 'privacy-locked' %}data-privacy-locked{% endif %}
+        >
+          {{ message }}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %} {% endwith %} {% block content %}{% endblock %}
+    </main>
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <p>
+          <span class="status-dot" aria-hidden="true"></span>仅在本机保存
+          <span class="footer-separator" aria-hidden="true">·</span>
+          你的记录，由你保管
+        </p>
+        <nav aria-label="备份与导出">
+          <a href="{{ url_for('backup') }}">下载数据库备份</a>
+          <a href="{{ url_for('export_json') }}">导出 JSON</a>
+          <a href="{{ url_for('export_csv') }}">导出 CSV</a>
+        </nav>
+      </div>
+      <details class="storage-location">
+        <summary>当前数据位置</summary>
+        <code>{{ config['DATABASE'] }}</code>
+        <p>新增记录保存在这个文件中。文件名带 before-v 的是升级前的备份。</p>
+      </details>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% block title %}{{ '修改记录' if mode == 'edit' else '记下这一刻' }} · 幸福日记{% endblock %}
+{% from 'rule_hint.html' import rule_hint %}
+{% macro feeling_input(name, value, id=none) %}
+<input type="text" name="{{ name }}"{% if id %} id="{{ id }}"{% endif %}
+       inputmode="numeric" pattern="[0-9]{1,19}" value="{{ value if value is not none else '' }}"
+       autocomplete="off" placeholder="选填">
+{% endmacro %}
+{% macro participant_row(person) %}
+<fieldset class="participant-card" data-participant>
+  <legend class="visually-hidden">在场的人</legend>
+  <div class="participant-inputs">
+    <label>名字
+      <input type="text" name="participant_name" list="journal-names" maxlength="100"
+             value="{{ person.name }}" placeholder="谁也在这一刻？" autocomplete="off">
+    </label>
+    <label>带给我的幸福感{{ feeling_input('participant_score', person.score) }}</label>
+    <button class="button button-secondary remove-participant" type="button" data-remove-participant hidden>移除</button>
+  </div>
+  <details class="participant-note"{% if person.note %} open{% endif %}>
+    <summary class="button button-secondary">记下这份感受</summary>
+    <label><span class="visually-hidden">和这个人有关的感受</span>
+      <textarea name="participant_note" rows="2" maxlength="10000"
+                placeholder="和这个人有关的哪个细节，你想留一留？">{{ person.note }}</textarea>
+    </label>
+  </details>
+</fieldset>
+{% endmacro %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='journal-form.css') }}">
+<div class="narrow-page">
+  {% if mode == 'edit' %}
+    {% set back_url = url_for('event_detail', entry_id=entry.id) %}
+    {% set back_label = '返回这个时刻' %}
+  {% else %}
+    {% set back_url = url_for('index') %}
+    {% set back_label = '返回首页' %}
+  {% endif %}
+  <a class="button button-secondary journal-back" href="{{ back_url }}">← {{ back_label }}</a>
+  <div class="form-intro">
+    <h1>{{ '修改这条记录' if mode == 'edit' else '记下这一刻' }}</h1>
+  </div>
+  <form class="entry-form panel" method="post" data-entry-form data-warmth-scale="{{ warmth_scale }}"
+        action="{{ url_for('edit_entry', entry_id=entry.id) if mode == 'edit' else url_for('new_entry') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if mode == 'edit' %}<input type="hidden" name="edit_token" value="{{ edit_token }}">{% endif %}
+    <input type="hidden" name="participants_marker" value="1">
+    <input type="hidden" name="privacy_field" value="1">
+    {% if errors %}
+    <div class="form-errors" role="alert">
+      <strong>还有几处需要看看</strong>
+      <ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
+      {% if conflict %}<a class="button button-secondary" href="{{ url_for('edit_entry', entry_id=entry.id) }}" target="_blank" rel="noopener">在新标签页打开最新记录</a>{% endif %}
+    </div>
+    {% endif %}
+    <div class="entry-meta form-field">
+      <label for="record-date">记录日期
+        <input id="record-date" name="date" type="date" value="{{ form.date }}" required>
+      </label>
+      <label class="title-field">
+        <span class="visually-hidden">给这一刻起个名字（选填）</span>
+        <input id="entry-title" type="text" name="title" maxlength="100" value="{{ form.title }}"
+               placeholder="给这一刻起个名字">
+      </label>
+    </div>
+    <div class="form-field journal-body">
+      <label for="description">这一刻，想记下什么？</label>
+      <textarea id="description" name="description" rows="6" maxlength="10000" required
+                placeholder="从一个画面、一句话，或当时的心情写起。">{{ form.description }}</textarea>
+    </div>
+    <section id="participants" class="journal-participants" aria-labelledby="participants-label">
+      <div class="rule-heading journal-participants-heading">
+        <h2 id="participants-label">和谁一起？</h2>
+        {{ rule_hint('participant-rules', '记录人物与幸福感的规则',
+          '可以添加多位在场的人，每位各自记一份感受。幸福感可以留空，填写时用正整数。没有添加人物的日记会记为独处时刻。') }}
+      </div>
+      <datalist id="journal-names">
+        {% for person in all_people %}<option value="{{ person.name }}" data-id="{{ person.id }}"></option>{% endfor %}
+      </datalist>
+      {% set blank = {'name': '', 'score': '', 'note': ''} %}
+      <div data-participants>
+        {% for person in form.participants %}{{ participant_row(person) }}
+        {% else %}<noscript>{{ participant_row(blank) }}</noscript>{% endfor %}
+      </div>
+      <template data-participant-template>{{ participant_row(blank) }}</template>
+      <div class="participant-actions">
+        <div class="journal-solitude" data-solitude{% if form.participants %} hidden{% endif %}>
+          <div>
+            <strong>独处时刻</strong>
+            <p>把这一刻留给自己。</p>
+          </div>
+        </div>
+        <button type="button" class="button button-secondary" data-add-participant hidden>＋ 添加在场的人</button>
+      </div>
+    </section>
+    {% if form.solo_score or (entry and entry.solo_score is not none) %}
+    <div class="form-field journal-solo-field" data-solo-field>
+      <label for="solo-feeling">幸福感</label>
+      {{ feeling_input('solo_score', form.solo_score, 'solo-feeling') }}
+    </div>
+    {% endif %}
+    <div class="form-actions journal-actions">
+      <button class="button" type="submit">{{ '保存修改' if mode == 'edit' else '保存这一刻' }}</button>
+      <a class="button button-secondary" href="{{ back_url }}">取消</a>
+      <label class="button button-secondary journal-privacy-choice">
+        <input class="visually-hidden" type="checkbox" name="is_private" value="1"{% if form.is_private %} checked{% endif %} aria-label="设为私密时刻">
+        <span class="journal-public-text">设为私密</span>
+        <span class="journal-private-text">已设为私密</span>
+      </label>
+      {% if mode == 'edit' %}
+      <a class="button button-secondary journal-delete" href="{{ url_for('delete_entry', entry_id=entry.id) }}">删除这条记录</a>
+      {% else %}
+      <a class="button button-secondary journal-add-existing" href="{{ url_for('recent_kindness', add_people=1) }}">给已有时刻补记人物</a>
+      {% endif %}
+    </div>
+  </form>
+</div>
+{% endblock %}

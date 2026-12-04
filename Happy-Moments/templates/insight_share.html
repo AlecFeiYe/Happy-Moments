@@ -1,0 +1,12 @@
+{% extends 'base.html' %} {% block title %}幸福感分布 · 幸福日记{% endblock %} {% block content %}
+{% from 'rule_hint.html' import rule_hint %}
+<section class="page-intro">
+  <div class="rule-heading">
+    <h1>幸福感分布</h1>
+    {{ rule_hint('share-rules', '幸福感分布图说明',
+      '色块大小代表每个人带给你的幸福感。前五位单独显示，其余人物归在「其他」。') }}
+  </div>
+</section>
+<a class="back-link" href="{{ url_for('dashboard', _anchor='data-overview') }}">← 返回看板</a>
+<section class="dashboard-panel full-chart-panel">{% include 'kindness_chart.html' %}</section>
+{% endblock %}

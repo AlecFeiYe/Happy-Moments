@@ -1,0 +1,62 @@
+{% extends 'base.html' %} {% block title %}看板 · 幸福日记{% endblock %} {%
+block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='happiness-words.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='feeling-trend.css') }}">
+<script src="{{ url_for('static', filename='feeling-trend.js') }}" defer></script>
+<section class="intro">
+  <div>
+    <h1>看板</h1>
+    <p class="lead">回头看看，原来日子里攒下了这么多喜欢的片刻。</p>
+  </div>
+  <div class="today"><span>今天</span><time datetime="{{ today }}">{{ today }}</time></div>
+</section>
+<section class="stats stats-with-total" aria-label="全部时刻统计">
+  <div class="stat"><span class="stat-label">已记录的时刻</span><strong>{{ stats.entry_count }}<small>条</small></strong></div>
+  <div class="stat"><span class="stat-label">记下的幸福感</span><strong>{{ feeling_count }}<small>次</small></strong></div>
+  <div class="stat"><span class="stat-label">记录里的人物</span><strong>{{ stats.person_count }}<small>位</small></strong></div>
+  <div class="stat"><span class="stat-label">总幸福感</span><strong>{{ stats.total_score }}</strong></div>
+</section>
+<section class="cloud-preview" id="happiness-cloud" aria-labelledby="cloud-heading">
+  <header class="section-heading">
+    <h2 id="cloud-heading">幸福词云</h2>
+    <a class="text-link" href="{{ url_for('happiness_words') }}">查看全部 →</a>
+  </header>
+  {% set visible_words = cloud_words[:30] %}
+  {% include 'happiness_cloud.html' %}
+</section>
+{% include 'feeling_trend.html' %}
+<section class="dashboard-insights" id="data-overview" aria-labelledby="data-overview-heading">
+  <div class="section-heading">
+    <h2 id="data-overview-heading">数据概览</h2>
+  </div>
+  {% include 'insight_grid.html' %}
+</section>
+<section class="directory-section" aria-labelledby="people-heading">
+  <div class="section-heading">
+    <h2 id="people-heading">按人物回顾</h2>
+    <span class="count-label">{{ people|length }} 位{% if q %}匹配{% endif %}</span>
+  </div>
+  <form class="search-form" action="{{ url_for('dashboard') }}#people-heading" method="get" role="search">
+    <label class="visually-hidden" for="search-name">按名字查找</label>
+    <input id="search-name" name="q" type="search" placeholder="输入部分名字查找…" value="{{ q }}" maxlength="100" />
+    <button class="button button-secondary" type="submit">查找</button>
+  </form>
+  {% if q %}<p class="search-note">正在查找「{{ q }}」 <a href="{{ url_for('dashboard') }}#people-heading">查看全部</a></p>{% endif %}
+  {% if people %}
+  <div class="directory-button-grid">
+    {% for person in people %}<a class="directory-person-button" href="{{ url_for('people_directory') }}#person-{{ person.id }}">
+      <span class="avatar" aria-hidden="true">{{ person.name[0] }}</span>
+      <span class="directory-person-name">{{ person.name }}</span>
+      <small>{{ person.entry_count }} 条</small>
+    </a>{% endfor %}
+  </div>
+  <a class="button button-secondary directory-all-link" href="{{ url_for('people_directory') }}">展开人物分组</a>
+  {% else %}
+  <div class="empty-state">
+    <h3>{{ '还没有找到这个名字' if q else '还没有人物分组' }}</h3>
+    <p>{{ '试试输入部分名字，或清除搜索。' if q else '为时刻填写名字后，就可以按人物一起回看。' }}</p>
+    <a class="button" href="{{ url_for('new_entry') if not q else url_for('dashboard') }}">{{ '记下这一刻' if not q else '查看所有人物' }}</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

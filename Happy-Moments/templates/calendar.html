@@ -1,0 +1,84 @@
+{% from 'moment_links.html' import hidden_content, feeling_pill, moment_feeling %}
+<section class="calendar-section dashboard-panel" aria-labelledby="calendar-heading">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">{{ calendar_scope }}的记录</p>
+      <h2 id="calendar-heading">记录日历</h2>
+    </div>
+    <span class="count-label">有记录为绿色，没有记录为灰色</span>
+  </div>
+  <div class="calendar-toolbar">
+    <nav class="calendar-tabs" aria-label="日历视图">
+      {% for view in ('week', 'month', 'year') %}
+      <a href="{{ calendar.links[view] }}" target="_self" data-calendar-nav{% if calendar.view == view %} class="is-active" aria-current="page"{% endif %}>{{ {'week': '周', 'month': '月', 'year': '年'}[view] }}</a>
+      {% endfor %}
+    </nav>
+    <div class="calendar-navigation">
+      <a href="{{ calendar.links.previous }}" target="_self" data-calendar-nav aria-label="上一{{ {'week': '周', 'month': '月', 'year': '年'}[calendar.view] }}">←</a>
+      <strong>{{ calendar.label }}</strong>
+      <a href="{{ calendar.links.next }}" target="_self" data-calendar-nav aria-label="下一{{ {'week': '周', 'month': '月', 'year': '年'}[calendar.view] }}">→</a>
+      <a class="calendar-today" href="{{ calendar.links.today }}" target="_self" data-calendar-nav>今天</a>
+    </div>
+  </div>
+  <div class="calendar-legend" aria-label="日历颜色说明">
+    <span><i class="calendar-swatch no-entry" aria-hidden="true"></i>没有记录</span>
+    <span><i class="calendar-swatch has-entry" aria-hidden="true"></i>有记录</span>
+  </div>
+  {% if calendar.view == 'year' %}
+  <div class="calendar-year-grid">
+    {% for month in calendar.months %}
+    <section class="calendar-mini-month" aria-label="{{ calendar.anchor.year }}年{{ month.name }}">
+      <h3>{{ month.name }}</h3>
+      <div class="calendar-weekdays calendar-weekdays-mini" aria-hidden="true">
+        {% for weekday in calendar.weekdays %}<span>{{ weekday }}</span>{% endfor %}
+      </div>
+      <div class="calendar-days calendar-days-mini">
+        {% for week in month.weeks %}{% for cell in week %}
+        {% if cell.day %}
+        <a class="calendar-day-mini{% if cell.count %} has-entry{% else %} no-entry{% endif %}" href="{{ cell.url }}" target="_self" data-calendar-day data-calendar-new-entry="{{ cell.new_entry_url }}" aria-label="查看{{ cell.date }}的记录，{{ cell.count }}条；双击新建该日记录" title="单击查看记录，双击以{{ cell.date }}新建记录">{{ cell.day }}</a>
+        {% else %}<span class="calendar-day-mini is-empty" aria-hidden="true"></span>{% endif %}
+        {% endfor %}{% endfor %}
+      </div>
+    </section>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="calendar-weekdays" aria-hidden="true">
+    {% for weekday in calendar.weekdays %}<span>{{ weekday }}</span>{% endfor %}
+  </div>
+  <div class="calendar-days">
+    {% for week in calendar.weeks %}{% for cell in week %}
+    <a class="calendar-day{% if cell.count %} has-entry{% else %} no-entry{% endif %}{% if calendar.view == 'month' and not cell.in_month %} outside-month{% endif %}" href="{{ cell.url }}" target="_self" data-calendar-day data-calendar-new-entry="{{ cell.new_entry_url }}" aria-label="查看{{ cell.date }}的记录，{{ cell.count }}条；双击新建该日记录" title="单击查看记录，双击以{{ cell.date }}新建记录">
+      <time datetime="{{ cell.date }}">{{ cell.day }}</time>
+      {% if cell.count %}<span>{{ cell.count }} 条</span>{% endif %}
+    </a>
+    {% endfor %}{% endfor %}
+  </div>
+  {% endif %}
+  {% if selected_day %}
+  <section class="calendar-day-records" id="day-records" aria-labelledby="day-records-heading" tabindex="-1">
+    <div class="section-heading">
+      <h3 id="day-records-heading">{{ selected_day }} 的记录</h3>
+      <a class="calendar-close-day" href="{{ calendar.links[calendar.view] }}" target="_self" data-calendar-dismiss>收起</a>
+    </div>
+    {% if day_entries %}
+    <ul class="day-entry-list">
+      {% for entry in day_entries %}
+      <li>
+        <div class="activity-top">
+          <a class="activity-name" href="{{ url_for('event_detail', entry_id=entry.id) }}">{{ entry.display_title }}</a>
+          {{ moment_feeling(entry) if calendar_global else feeling_pill(entry.contribution.score, masked_label=entry.contribution.feeling|default('')) }}
+        </div>
+        {% if entry.is_hidden %}{{ hidden_content() }}{% else %}
+        <p class="activity-description">{{ entry.description if calendar_global else (entry.contribution.note or entry.description) }}</p>
+        <a class="day-entry-edit" href="{{ url_for('edit_entry', entry_id=entry.id) }}">修改这条记录</a>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="quiet-note">这一天还没有记录。</p>
+    {% endif %}
+  </section>
+  {% endif %}
+</section>

@@ -1,0 +1,134 @@
+{% extends 'base.html' %} {% block title %}总览 · 幸福日记{% endblock %} {%
+block content %}
+{% from 'moment_links.html' import hidden_content, moment_feeling %}
+<section class="intro">
+  <div>
+    <h1>今天，有没有一个想记住的幸福时刻？</h1>
+    <p class="lead">记下自己感到幸福的时刻和当时的感受。</p>
+  </div>
+  <div class="today">
+    <span>今天</span><time datetime="{{ today }}">{{ today }}</time>
+  </div>
+</section>
+
+<section class="stats" aria-label="时刻概览">
+  <div class="stat">
+    <span class="stat-label">记录里的人物</span
+    ><strong>{{ stats.person_count }}<small>位</small></strong>
+  </div>
+  <div class="stat">
+    <span class="stat-label">已记录的时刻</span
+    ><strong>{{ stats.entry_count }}<small>条</small></strong>
+  </div>
+</section>
+
+<div class="overview-columns">
+  <section class="people-section" aria-labelledby="people-heading">
+    <div class="section-heading">
+      <div>
+        <h2 id="people-heading">按人物回顾</h2>
+      </div>
+      <span class="count-label"
+        >{{ people|length }} 位{% if request.args.get('q') %}匹配{% endif
+        %}</span
+      >
+    </div>
+    <form
+      class="search-form"
+      action="{{ url_for('index') }}"
+      method="get"
+      role="search"
+    >
+      <label class="visually-hidden" for="search-name">按名字查找</label>
+      <input
+        id="search-name"
+        name="q"
+        type="search"
+        placeholder="找一个名字…"
+        value="{{ request.args.get('q', '') }}"
+        maxlength="100"
+      />
+      <button class="button button-secondary" type="submit">查找</button>
+    </form>
+    {% if request.args.get('q') %}
+    <p class="search-note">
+      正在查找「{{ request.args.get('q') }}」
+      <a href="{{ url_for('index') }}">查看全部</a>
+    </p>
+    {% endif %} {% if people %}
+    <div class="people-grid">
+      {% for person in people %}
+      <a
+        class="person-card"
+        href="{{ url_for('person_detail', person_id=person.id) }}"
+      >
+        <div class="person-card-top">
+          <span class="avatar" aria-hidden="true">{{ person.name[0] }}</span
+          ><span class="card-arrow" aria-hidden="true">↗</span>
+        </div>
+        <h3>{{ person.name }}</h3>
+        <div class="person-card-summary">
+          <span>{{ person.entry_count }} 条记录</span>
+        </div>
+        <p class="person-card-date">
+          {% if person.last_date %}最近记录
+          <time datetime="{{ person.last_date }}">{{ person.last_date }}</time
+          >{% else %}还没有记录{% endif %}
+        </p>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <span class="empty-mark" aria-hidden="true"
+        >{{ '寻' if request.args.get('q') else '记' }}</span
+      >
+      <h3>
+        {{ '还没有找到这个名字' if request.args.get('q') else '还没有人物分组'
+        }}
+      </h3>
+      <p>
+        {{ '试试其他名字，或清除搜索。' if request.args.get('q') else
+        '为时刻填写名字后，就能按人物回看。' }}
+      </p>
+      <a
+        class="button"
+        href="{{ url_for('index') if request.args.get('q') else url_for('new_entry') }}"
+        >{{ '查看所有人物' if request.args.get('q') else '记下这一刻' }}</a
+      >
+    </div>
+    {% endif %}
+  </section>
+
+  <aside class="activity-section" aria-labelledby="activity-heading">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">细小而珍贵</p>
+        <h2 id="activity-heading">最近的时刻</h2>
+      </div>
+    </div>
+    {% if recent_entries %}
+    <ol class="activity-list">
+      {% for entry in recent_entries %}
+      <li class="activity-item">
+        <div class="activity-top">
+          {% if entry.person_id is not none %}
+          <a
+            class="activity-name"
+            href="{{ url_for('person_detail', person_id=entry.person_id) }}"
+            >{{ entry.name }}</a
+          >
+          {% endif %}
+          {{ moment_feeling(entry) }}
+        </div>
+        {% if entry.is_hidden %}{{ hidden_content() }}{% else %}<p class="activity-description">{{ entry.description }}</p>{% endif %}
+        <time datetime="{{ entry.date }}">{{ entry.date }}</time>
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}
+    <p class="quiet-note">你的第一段记录，会出现在这里。</p>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

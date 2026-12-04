@@ -1,0 +1,9 @@
+{% extends 'base.html' %} {% block title %}{{ code }} · 幸福日记{% endblock %}
+{% block content %}
+<div class="error-state">
+  <p class="eyebrow">{{ code }}</p>
+  <h1>暂时无法打开这一页</h1>
+  <p class="lead">{{ message }}</p>
+  <a class="button" href="{{ url_for('dashboard') }}">返回看板</a>
+</div>
+{% endblock %}

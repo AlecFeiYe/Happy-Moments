@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}幸福感区间 · 幸福日记{% endblock %}
+{% from 'rule_hint.html' import rule_hint %}
+{% macro range_row(ceiling, label, start) -%}
+<fieldset class="feeling-range-row" data-feeling-range>
+  <legend class="visually-hidden">幸福感区间</legend>
+  <div class="feeling-range-bounds">
+    <span>从 <strong data-range-start>{{ start }}</strong>{% if ceiling is not none %} 到{% else %} 起{% endif %}</span>
+    {% if ceiling is not none %}
+      <label>
+        <span class="visually-hidden">最高值（含）</span>
+        <input type="text" name="ceiling" inputmode="numeric" pattern="[0-9]{1,19}"
+               value="{{ ceiling }}" placeholder="最高值" required>
+      </label>
+    {% else %}
+      <span class="count-label">无上限</span>
+    {% endif %}
+  </div>
+  <label>
+    <span class="visually-hidden">感受描述</span>
+    <input type="text" name="label" value="{{ label }}" placeholder="例如，暖在心里" maxlength="40" required>
+  </label>
+  {% if ceiling is not none %}<button type="button" class="text-link" data-remove-range hidden>移除</button>{% endif %}
+</fieldset>
+{%- endmacro %}
+{% block content %}
+<div class="narrow-page">
+  <a class="back-link" href="{{ url_for('dashboard') }}">← 返回看板</a>
+  <section class="page-intro">
+    <div class="rule-heading">
+      <h1>幸福感区间</h1>
+      {{ rule_hint('feeling-rules', '幸福感区间的规则',
+        '最高值计入本段，下一段从后一个整数开始。隐私模式下，已有日记也会按保存后的区间显示对应的感受词。') }}
+    </div>
+  </section>
+  <form class="panel entry-form feeling-settings" method="post" data-feeling-settings>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if error %}<p class="form-errors" role="alert">{{ error }}</p>{% endif %}
+    <div data-feeling-ranges>
+      {% for ceiling, label in ranges %}
+        {{ range_row(ceiling, label, 1 if loop.first else ((ranges[loop.index0 - 1][0]|int) + 1)) }}
+      {% endfor %}
+    </div>
+    <template data-range-template>{{ range_row('', '', '…') }}</template>
+    <div class="form-actions">
+      <button type="submit" class="button">保存区间</button>
+      <button class="button button-secondary" type="button" data-add-range hidden>＋ 添加区间</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

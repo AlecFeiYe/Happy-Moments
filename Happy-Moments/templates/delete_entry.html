@@ -1,0 +1,49 @@
+{% extends 'base.html' %} {% block title %}删除记录 · 幸福日记{% endblock %} {%
+block content %}
+{% from 'moment_links.html' import moment_feeling %}
+<div class="narrow-page">
+  {% if entry.person_id is not none %}
+    {% set back_url = url_for('person_detail', person_id=entry.person_id) %}
+    {% set back_label = '返回人物记录' %}
+  {% else %}
+    {% set back_url = url_for('recent_kindness') %}
+    {% set back_label = '返回最近的时刻' %}
+  {% endif %}
+  <a
+    class="back-link"
+    href="{{ back_url }}"
+    >← {{ back_label }}</a
+  >
+  <div class="form-intro">
+    <p class="eyebrow">确认删除</p>
+    <h1>删除这条记录？</h1>
+    <p class="lead">
+      删除后不能直接撤销。
+    </p>
+  </div>
+  <div class="panel deletion-panel">
+    <div class="deletion-meta">
+      <strong>{{ entry.display_title }}</strong>
+      <time datetime="{{ entry.date }}">{{ entry.date }}</time>
+      {{ moment_feeling(entry) }}
+    </div>
+    <p class="full-description">{{ entry.description }}</p>
+    {% if entry.participants %}<p>这次记录中与 {{ entry.participants|map(attribute='name')|join('、') }} 有关的感受也会一并删除。</p>{% endif %}
+    <form
+      method="post"
+      action="{{ url_for('delete_entry', entry_id=entry.id) }}"
+    >
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <div class="form-actions">
+        <button class="button button-danger" type="submit">
+          确认删除这条记录</button
+        ><a
+          class="text-link"
+          href="{{ back_url }}"
+          >保留记录</a
+        >
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

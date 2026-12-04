@@ -1,0 +1,30 @@
+{% extends 'base.html' %} {% block title %}特别的时刻 · 幸福日记{% endblock %} {% block content %}
+{% from 'moment_links.html' import title_link, guests, hidden_content, moment_feeling %}
+{% from 'rule_hint.html' import rule_hint %}
+<section class="page-intro">
+  <div class="rule-heading">
+    <h1>特别的时刻</h1>
+    {{ rule_hint('highest-rules', '特别时刻的排序规则', '按每个时刻记下的幸福感，从高到低排列。') }}
+  </div>
+  <span class="count-label">共 {{ total }} 条</span>
+</section>
+<a class="back-link" href="{{ url_for('dashboard', _anchor='data-overview') }}">← 返回看板</a>
+<section class="page-panel dashboard-panel" aria-label="特别的时刻列表">
+  {% if entries %}
+  <ol class="recent-record-list">
+    {% for entry in entries %}
+    <li>
+      <div class="recent-record-top">{{ title_link(entry) }}{{ moment_feeling(entry) }}</div>
+      <time datetime="{{ entry.date }}">{{ entry.date }}</time>
+      {{ guests(entry) }}
+      {% if entry.is_hidden %}{{ hidden_content() }}{% else %}
+      <p>{{ entry.description }}</p>
+      <a class="recent-record-edit" href="{{ url_for('edit_entry', entry_id=entry.id) }}">修改记录</a>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}<div class="empty-state"><h3>等一个想记住的时刻</h3></div>{% endif %}
+  {% include 'pagination.html' %}
+</section>
+{% endblock %}

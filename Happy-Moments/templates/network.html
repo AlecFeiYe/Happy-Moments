@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}关系图 · 幸福日记{% endblock %}
+{% block content %}
+{% from 'rule_hint.html' import rule_hint %}
+<link rel="stylesheet" href="{{ url_for('static', filename='network.css') }}">
+<section class="page-intro memory-intro">
+  <div class="rule-heading">
+    <h1>幸福关系图</h1>
+    {% set graph_rules = '点开圆点可回看相连的时刻。圆点越大、颜色越深，代表记下的幸福感越多。全图可拖动和缩放。' %}
+    {{ rule_hint('graph-rules', '关系图用法', graph_rules ~ (' 隐私模式下，人物姓名会收起。' if graph.hide_names else '')) }}
+  </div>
+</section>
+{% if graph.events or graph.people %}
+<section id="memory-network" class="memory-panel" aria-label="人物与时刻的关系图">
+  <header class="memory-heading">
+    <div>
+      <h2 id="network-heading">全部关系</h2>
+      <p id="network-meta">{{ graph.events|length }} 个时刻 · {{ graph.people|length }} 位人物</p>
+    </div>
+    <a id="network-reset" class="text-link" href="{{ url_for('network') }}" hidden>返回全图</a>
+  </header>
+  <div class="memory-canvas">
+    <svg id="network-map" role="group" aria-label="点击圆点查看相关人物和时刻" aria-describedby="network-help"></svg>
+    <div class="memory-zoom" id="network-zoom" role="group" aria-label="全图缩放" hidden>
+      <button type="button" data-zoom="out" aria-label="缩小关系图">−</button>
+      <button type="button" data-zoom="in" aria-label="放大关系图">＋</button>
+      <button type="button" data-zoom="fit">适应全图</button>
+    </div>
+  </div>
+  <span id="network-help" class="visually-hidden">密集视图中可用左右方向键选择圆点，回车打开。</span>
+  <div class="memory-key">
+    <span class="memory-key-item"><i class="memory-event-dot"></i>时刻</span>
+    <span class="memory-key-item"><i class="memory-person-dot"></i>人物</span>
+  </div>
+  <div class="memory-bottom">
+    <p id="network-status" aria-live="polite"></p>
+    <nav class="memory-pages" id="network-pages" aria-label="关系图分页" hidden>
+      <button type="button" data-step="-1">上一组</button>
+      <span id="network-page-number"></span>
+      <button type="button" data-step="1">下一组</button>
+    </nav>
+    <a id="network-open" class="button" hidden></a>
+  </div>
+  <details class="memory-finder">
+    <summary>{{ '查找时刻' if graph.hide_names else '查找时刻或人物' }}</summary>
+    <div class="memory-search">
+      <label>查找<input id="network-query" type="search" placeholder="{{ '输入标题或日期' if graph.hide_names else '输入标题、日期或姓名' }}" autocomplete="off"></label>
+      {% if not graph.hide_names %}
+      <label>范围<select id="network-type">
+        <option value="">全部</option><option value="event">时刻</option><option value="person">人物</option>
+      </select></label>
+      {% endif %}
+    </div>
+    <ul class="memory-results" id="network-results" aria-label="匹配的时刻和人物"></ul>
+    <div class="memory-result-foot">
+      <span id="network-found" role="status"></span>
+      <nav class="memory-pages" id="network-result-pages" aria-label="查找结果分页" hidden>
+        <button type="button" data-step="-1">上一页</button><button type="button" data-step="1">下一页</button>
+      </nav>
+    </div>
+  </details>
+  <noscript><p class="memory-noscript">启用 JavaScript 即可浏览关系图。也可以<a href="{{ url_for('recent_kindness') }}">浏览时刻</a>或<a href="{{ url_for('people_directory') }}">按人物回顾</a>。</p></noscript>
+  <script type="application/json" id="network-data">{{ graph|tojson }}</script>
+</section>
+<script defer src="{{ url_for('static', filename='network.js') }}"></script>
+{% else %}
+<div class="empty-state">
+  <h2>还没有时刻</h2>
+  <p>记下第一篇日记后，就能在这里找到它。</p>
+  <a class="button" href="{{ url_for('new_entry') }}">记下这一刻</a>
+</div>
+{% endif %}
+{% endblock %}

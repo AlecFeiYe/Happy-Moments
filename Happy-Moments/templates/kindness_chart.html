@@ -1,0 +1,24 @@
+{% if chart_slices %}
+<div class="chart-layout">
+  <svg class="kindness-chart" viewBox="0 0 200 200" role="img" aria-labelledby="chart-title chart-description">
+    <title id="chart-title">按人物呈现的幸福感分布</title>
+    <desc id="chart-description">色块越大，累积的幸福感越深。</desc>
+    {% for slice in chart_slices %}{% if slice.full_circle %}
+    <circle cx="100" cy="100" r="90" fill="{{ slice.color }}"><title>{{ slice.name }}</title></circle>
+    {% else %}
+    <path d="{{ slice.path }}" fill="{{ slice.color }}"><title>{{ slice.name }}</title></path>
+    {% endif %}{% endfor %}
+    <circle cx="100" cy="100" r="58" fill="#fffefa" />
+    <text x="100" y="104" class="chart-center-label" text-anchor="middle">总幸福感</text>
+  </svg>
+  <ul class="chart-legend">
+    {% for slice in chart_slices %}
+    <li><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="{{ slice.color }}" /></svg><span class="legend-name">{{ slice.name }}</span>
+      {% if not privacy_mode() %}<strong class="rank-value" aria-label="总幸福感 {{ slice.total_score }}">{{ slice.total_score }}</strong>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% else %}
+<div class="dashboard-empty"><div class="empty-ring" aria-hidden="true"></div><p>为与人物有关的时刻留下幸福感后，就能在这里回看。</p></div>
+{% endif %}

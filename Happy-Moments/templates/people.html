@@ -1,0 +1,40 @@
+{% extends 'base.html' %} {% block title %}按人物回顾 · 幸福日记{% endblock %} {% block content %}
+{% from 'moment_links.html' import hidden_content, feeling_pill %}
+<section class="page-intro">
+  <h1>按人物回顾</h1>
+  <p class="lead">有些名字一读到，就想起一起度过的好日子。</p>
+</section>
+<a class="back-link" href="{{ url_for('dashboard') }}">← 返回看板</a>
+{% if people %}
+<nav class="person-directory-jump" aria-label="跳转到某个人">
+  {% for person in people %}<a class="directory-person-button" href="#person-{{ person.id }}"><span class="avatar" aria-hidden="true">{{ person.name[0] }}</span><span class="directory-person-name">{{ person.name }}</span><small>{{ person.entries|length }} 条</small></a>{% endfor %}
+</nav>
+<div class="people-record-groups">
+  {% for person in people %}
+  <section class="people-record-group" id="person-{{ person.id }}" aria-labelledby="person-heading-{{ person.id }}">
+    <header class="people-record-heading">
+      <div><h2 id="person-heading-{{ person.id }}"><a href="{{ url_for('person_detail', person_id=person.id) }}">{{ person.name }}</a></h2></div>
+      <a class="text-link" href="{{ url_for('person_detail', person_id=person.id) }}">查看相关时刻 →</a>
+    </header>
+    {% if person.entries %}
+    <ul class="people-record-list">
+      {% for entry in person.entries %}
+      <li>
+        <time datetime="{{ entry.date }}">{{ entry.date }}</time>
+        {{ feeling_pill(entry.score, masked_label=entry.feeling) }}
+        <a class="activity-name" href="{{ url_for('event_detail', entry_id=entry.id) }}">{{ entry.display_title }}</a>
+        {% if entry.is_hidden %}{{ hidden_content() }}{% else %}
+        <p>{{ entry.description }}</p>
+        <a class="recent-record-edit" href="{{ url_for('edit_entry', entry_id=entry.id) }}">修改</a>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="quiet-note">还没有记录。</p>{% endif %}
+  </section>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state"><h3>还没有人物分组</h3><p>为时刻填写名字后，这里会按人物整理。</p><a class="button" href="{{ url_for('new_entry') }}">记下这一刻</a></div>
+{% endif %}
+{% endblock %}
